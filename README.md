@@ -2,7 +2,7 @@
 
 A small text classifier that sorts support tickets into five categories (billing, technical issue, account access, feature request, general question) and shows the words behind each prediction.
 
-Live demo: LIVE_URL (free hosting: the first load after idle can take up to a minute)
+Live demo: https://ticketsort.onrender.com (free hosting: the first load after idle can take up to a minute)
 
 ![TicketSort on mobile](docs/mobile-result.png) ![Metrics on mobile](docs/mobile-metrics.png)
 
