@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TicketSort - support ticket classifier</title><meta name="description" content="A small scikit-learn text classifier that sorts support tickets into five categories and shows the words behind each prediction.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%237c8cff%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27%230b0e1d%27 font-family=%27sans-serif%27 font-weight=%27700%27%3ET%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/style.css"></head>
+<body><div class="wrap">
+<h1>Ticket<span>Sort</span></h1>
+<p class="mu">Paste a support ticket. A TF-IDF and logistic regression model (scikit-learn) picks one of five categories and shows which words pushed it there.</p>
+<div class="note"><b>Demo model.</b> It was trained on fictional tickets generated from phrase templates, so the scores below overstate how it would do on real customer text. Do not paste private data.</div>
+<section class="card"><h2>Try a ticket</h2>
+<textarea id="t" maxlength="2000" placeholder="e.g. I was charged twice for my Pro plan this month..." aria-label="Ticket text"></textarea>
+<div class="row"><button id="go">Classify</button><button class="ghost" id="clr">Clear</button></div>
+<p class="mu sm" style="margin:12px 0 4px">Examples (tap to fill)</p><div class="row" id="ex" style="margin-top:4px;flex-direction:column"></div></section>
+<section class="card" id="res" hidden><h2>Prediction</h2><div id="out"></div></section>
+<section class="card"><h2>How the model did</h2><div id="met" class="mu">Loading...</div></section>
+<footer>A project by Sandeep Sagar</footer></div>
+<script>
+const $=id=>document.getElementById(id), nice=s=>s.replace(/_/g,' ');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function classify(){
+  const text=$('t').value; $('go').disabled=true;
+  try{
+    const r=await fetch('/api/classify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    const d=await r.json(); $('res').hidden=false;
+    if(!r.ok){$('out').innerHTML='<p class="warn">'+esc(d.detail||'Something went wrong')+'</p>';return}
+    let h='<p><span class="pill">'+esc(nice(d.label))+'</span> <span class="mu">'+Math.round(d.confidence*100)+'% confidence</span></p>';
+    Object.entries(d.probabilities).forEach(([k,v],i)=>{h+='<div class="bar'+(i?'':' top')+'"><span>'+esc(nice(k))+'</span><i><b style="width:'+(v*100).toFixed(1)+'%"></b></i><span>'+(v*100).toFixed(0)+'%</span></div>'});
+    h+='<p class="mu sm" style="margin-top:14px">Words that pushed toward this category</p><div class="terms">'+(d.top_terms.length?d.top_terms.map(t=>'<span>'+esc(t.term)+'</span>').join(''):'<span class="mu">none found</span>')+'</div>';
+    if(d.low_confidence)h+='<p class="warn">Low confidence: the model knows few of these words or the categories are close. Treat this as a guess.</p>';
+    $('out').innerHTML=h;
+  }catch(e){$('res').hidden=false;$('out').innerHTML='<p class="warn">Could not reach the server. It may be waking up, try again in a moment.</p>'}
+  finally{$('go').disabled=false}
+}
+$('go').onclick=classify;$('clr').onclick=()=>{$('t').value='';$('res').hidden=true};
+fetch('/api/examples').then(r=>r.json()).then(a=>{$('ex').innerHTML=a.map((x,i)=>'<button class="ghost" data-i="'+i+'">'+esc(x)+'</button>').join('');$('ex').onclick=e=>{const b=e.target.closest('button');if(b){$('t').value=a[b.dataset.i];classify()}}});
+fetch('/api/metrics').then(r=>r.json()).then(m=>{
+  const L=m.dataset.classes;
+  let h='<p>Held-out test accuracy <b>'+(m.test_accuracy*100).toFixed(1)+'%</b>, macro F1 <b>'+m.test_macro_f1.toFixed(3)+'</b> on '+m.dataset.test+' unseen tickets ('+m.dataset.train+' for training). Exact repeated texts were removed before splitting ('+m.dataset.duplicates_removed+' dropped).</p>';
+  h+='<p class="sm">5-fold cross-validation on the training set:</p><table><tr><th>Model</th><th>Accuracy</th><th>Macro F1</th></tr>'+m.comparison.map(c=>'<tr><td>'+esc(c.model)+'</td><td>'+(c.cv_accuracy*100).toFixed(1)+'%</td><td>'+c.cv_macro_f1.toFixed(3)+'</td></tr>').join('')+'</table>';
+  h+='<p class="sm">The served model is logistic regression, because it gives probabilities and per-word weights.</p>';
+  h+='<p class="sm">Per category (test set):</p><table><tr><th>Category</th><th>Prec.</th><th>Recall</th><th>F1</th></tr>'+m.per_class.map(c=>'<tr><td>'+esc(nice(c.label))+'</td><td>'+c.precision.toFixed(2)+'</td><td>'+c.recall.toFixed(2)+'</td><td>'+c.f1.toFixed(2)+'</td></tr>').join('')+'</table>';
+  h+='<p class="sm">Confusion matrix (rows = true, columns = predicted):</p><div class="cm"><table><tr><th></th>'+L.map(l=>'<th>'+esc(nice(l).split(' ').map(w=>w[0].toUpperCase()).join(''))+'</th>').join('')+'</tr>'+m.confusion_matrix.map((r,i)=>'<tr><th>'+esc(nice(L[i]))+'</th>'+r.map((v,j)=>'<td'+(i==j?' class="d" style="color:#4ade80"':'')+'>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>';
+  h+='<p class="mu sm">'+esc(m.note)+'</p>';
+  $('met').classList.remove('mu');$('met').innerHTML=h;
+}).catch(()=>{$('met').textContent='Metrics unavailable.'});
+</script></body></html>

@@ -1,0 +1,24 @@
+:root{--bg:#0f1220;--card:#171b2e;--line:#2a3050;--ink:#eef0fa;--mu:#9aa1c4;--ac:#7c8cff;--ok:#4ade80;--warn:#fbbf24}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:30px;margin:8px 0 4px;letter-spacing:-.5px}h1 span{color:var(--ac)}
+h2{font-size:18px;margin:0 0 10px}.mu{color:var(--mu)}.sm{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+textarea{width:100%;min-height:120px;background:#0f1220;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;resize:vertical}
+textarea:focus{outline:2px solid var(--ac);border-color:transparent}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 18px;background:var(--ac);color:#0b0e1d;font-weight:700}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 12px;font-weight:500;font-size:14px;text-align:left}
+button:disabled{opacity:.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;background:#232a4a;color:var(--ac);font-weight:700;font-size:15px}
+.bar{display:grid;grid-template-columns:130px 1fr 52px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bar i{display:block;height:10px;border-radius:6px;background:#232a4a;overflow:hidden}.bar b{display:block;height:100%;background:var(--ac)}
+.bar.top b{background:var(--ok)}
+.terms span{display:inline-block;margin:3px 6px 3px 0;padding:3px 10px;border-radius:8px;background:#1f2a44;border:1px solid var(--line);font-size:14px}
+.warn{color:var(--warn);font-size:14px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.cm{overflow-x:auto}.cm td,.cm th{text-align:center;min-width:44px}.cm td.d{font-weight:700}
+.note{border-left:3px solid var(--warn);padding:8px 12px;background:#1d1c18;border-radius:6px;font-size:14px;color:#e8dfc2}
+footer{text-align:center;color:var(--mu);font-size:13px;margin-top:26px}
+@media(max-width:420px){.bar{grid-template-columns:104px 1fr 46px;font-size:13px}h1{font-size:26px}}
